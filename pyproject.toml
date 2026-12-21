@@ -44,5 +44,6 @@ show_missing = true
 skip_empty = true
 
 [project.urls]
-Repository: https://github.com/cgs-earth/ghsl4u
-Issues: https://github.com/cgs-earth/ghsl4u/issues
+Repository = "https://github.com/cgs-earth/ghsl4u"
+Issues = "https://github.com/cgs-earth/ghsl4u/issues"
+Example Notebooks = "https://github.com/cgs-earth/ghsl4u/notebooks"
