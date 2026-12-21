@@ -15,7 +15,7 @@ repos:
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.1
     hooks:
-      - id: forbid-crlf
+      - id: remove-crlf
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.4.0
     hooks:
@@ -38,17 +38,12 @@ repos:
     rev: "1.0.1"
     hooks:
       - id: flynt
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    # Ruff version.
-    rev: v0.5.0
+  # Using this mirror lets us use mypyc-compiled black, which is about 2x faster
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.5.1
     hooks:
-      # Run the linter.
-      - id: ruff
-        types_or: [python, pyi, jupyter]
-        args: [--fix]
-      # Run the formatter.
-      - id: ruff-format
-        types_or: [python, pyi, jupyter]
+      - id: black-jupyter
+        language_version: python3.13
   # Remove stale jupyter notebook outputs
   # For extra options see https://github.com/kynan/nbstripout?tab=readme-ov-file#configuration-files
   - repo: https://github.com/kynan/nbstripout

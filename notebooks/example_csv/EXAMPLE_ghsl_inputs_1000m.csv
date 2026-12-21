@@ -1,0 +1,16 @@
+id,product,release,resolution,crs,epoch,agg_op
+pop-2025,ghs-wup-pop,r2025a,1000m,54009,2025,sum
+pop-2035,ghs-wup-pop,r2025a,1000m,54009,2035,sum
+pop-2050,ghs-wup-pop,r2025a,1000m,54009,2050,sum
+pop-2100,ghs-wup-pop,r2025a,1000m,54009,2100,sum
+urb-2025,ghs-wup-degurba,r2025a,1000m,54009,2025,majority
+urb-2035,ghs-wup-degurba,r2025a,1000m,54009,2035,majority
+urb-2050,ghs-wup-degurba,r2025a,1000m,54009,2050,majority
+urb-2100,ghs-wup-degurba,r2025a,1000m,54009,2100,majority
+bus-2025,ghs-wup-built-s,r2025a,1000m,54009,2025,mean
+bus-2035,ghs-wup-built-s,r2025a,1000m,54009,2035,mean
+bus-2050,ghs-wup-built-s,r2025a,1000m,54009,2050,mean
+bus-2100,ghs-wup-built-s,r2025a,1000m,54009,2100,mean
+msz-2018-2022,ghs-built-c-msz,r2023a,10m,54009,2018,majority
+age-2020,ghs-age,r2025a,100m,54009,1980102020,frac
+emcb-2025,emc-built-greenness,r2025a,10m,54009,2022,mean

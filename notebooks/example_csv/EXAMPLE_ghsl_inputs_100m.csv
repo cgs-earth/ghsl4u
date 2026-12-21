@@ -1,0 +1,6 @@
+id,product,release,resolution,crs,epoch,agg_op
+pop-2025,ghs-wup-pop,r2025a,100m,54009,2025,sum
+bus-2025,ghs-wup-built-s,r2025a,100m,54009,2025,mean
+msz-2018-2022,ghs-built-c-msz,r2023a,10m,54009,2018,majority
+age-2020,ghs-age,r2025a,100m,54009,1980102020,frac
+emcb-2025,emc-built-greenness,r2025a,10m,54009,2022,mean

@@ -1,0 +1,28 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          # the Python version comes from .python-version
+          enable-cache: true
+
+      - name: Install dependencies
+        # --locked fails if uv.lock is out of date with pyproject.toml
+        run: uv sync --locked
+
+      - name: Run unit tests
+        # Synthetic data only (tests/fixtures.py); no file under Data/ is read.
+        # tests/reference's own tests (the reference script's) are left out:
+        # test_floor_area_ratio is a known failure in that read-only code.
+        run: >-
+          uv run python -m pytest -v
+          tests.test_dwnld_ghsl

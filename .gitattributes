@@ -1,0 +1,5 @@
+# change all line endings from crlf to lf
+* text=auto eol=lf
+
+# denote files that are binary so they don't get messed up
+*.parquet binary
