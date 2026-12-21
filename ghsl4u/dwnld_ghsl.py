@@ -26,6 +26,9 @@ from botocore.config import Config
 from pathlib import Path
 from tqdm.auto import tqdm
 from math import ceil
+import logging
+
+logger = logging.getLogger(__name__)  # __name__ == ghsl4u.dwnld_ghsl
 
 # GHSL S3 Reference
 # s3://jrc-ghsl/
@@ -267,15 +270,14 @@ def dwnld_ghsl(
         if polygon is not None:
             bbx = make_bbx(polygon)
             if bbx is None:
-                print("Issue with provided Polygon.")
-                return None
+                raise TypeError("Issue with provided Polygon.")
             else:
-                print(bbx)
+                logger.debug(bbx)
         else:
             raise TypeError("You must include bbx or polygon - both were set to None.")
     else:
         if polygon is not None:
-            print(
+            logger.warning(
                 "Two options given for bounding geometry - defaulting to bounding box. Polygon will not be used."
             )
 
@@ -290,7 +292,7 @@ def dwnld_ghsl(
             # make sure boundaries of window are within raster
             if win != win.intersection(Window(0, 0, src.width, src.height)):  # type: ignore
                 win = win.intersection(Window(0, 0, src.width, src.height))  # type: ignore
-                print(
+                logger.warning(
                     "Your bounding box has been modified to not go path the boundaries of the raster."
                 )
             # read just data in pixel window from source
