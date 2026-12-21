@@ -6,6 +6,44 @@
 Download GHSL data from Amazon S3 Bucket to a GeoTiff based on a bounding box created from a provided spatial boundary.
 Repo: https://github.com/cgs-earth/ghsl4u
 
+## Install:
+
+pip:
+
+`pip install ghsl4u`
+
+or for uv:
+
+`uv add ghsl4u`
+
+## Example Usage:
+
+```
+from ghsl4u.dwnld_ghsl import (
+    ghsl_get_file_names,
+    make_bbx,
+    dwnld_ghsl,
+)
+from pathlib import Path
+
+ghsl_bucket = "s3://jrc-ghsl/"
+#### USER INPUT ####
+product = "<product-name>"
+release = "<release>"
+resolution = "<resolution>"
+crs = "54009"
+epoch = None
+boundary_file = Path("path/to/your_boundary.shp")
+out_folder = Path("path/to/output_folder")
+#####################
+
+ghsl_paths = ghsl_get_file_names(product, release, crs, resolution, epoch)
+ghsl_p = ghsl_bucket + ghsl_paths[0]
+
+bx = make_bbx(boundary_file)
+dwnld_ghsl(ghsl_p, out_folder / "<file_name>.tif", bx)
+```
+
 ## Example Inputs:
 
 ### Download one GHSL Layer to a Bounding Box:
@@ -83,3 +121,7 @@ PID: http://data.europa.eu/89h/3c60ddf6-0586-4190-854b-f6aa0edc2a30, doi:10.2905
 Uhl, J. H.; Politis, P.; Pesaresi, M. (2026):
 GHS-AGE R2025A – Global gridded estimates of the dominant age of the built stock (1975-2020). European Commission, Joint Research Centre (JRC)
 PID: http://data.europa.eu/89h/d503bb56-9884-4e4d-bb8f-d86711d9f749, doi:10.2905/JRC.YCNTMNG
+
+## AI Use Disclaimer:
+
+Claude Code Opus 5.5 was used to consult but not to actually write code for this project.
