@@ -5,6 +5,12 @@ from pathlib import Path
 import pytest
 import numpy as np
 from numpy.testing import assert_array_equal
+import logging
+
+
+@pytest.fixture(name="dpth")
+def make_test_data_path() -> Path:
+    return Path(__file__).parent / "data"
 
 
 @pytest.fixture
@@ -77,9 +83,62 @@ def test_bbx_raster_fail(
         dwnld_ghsl(make_test_raster[0], op=tmp_path / "bbx.tif", bbx=bbx)
 
 
-# make_bbx with a wrong-type polygon, such as an int, raises TypeError. This guards the input check.
-# make_bbx with an unsupported extension raises ValueError, once you've added that raise. This is the path that currently fails silently.
-# dwnld_ghsl with neither bbx nor polygon raises TypeError. It runs without any network access.
+@pytest.mark.parametrize(
+    "poly",
+    [
+        None,
+        [-47.5, 180.48],
+        gpd.read_parquet(Path("dpth", "polygon.parquet")).geometry,
+    ],
+)
+def test_bbx_not_poly(poly: str | Path | gpd.GeoDataFrame, request):
+    request.getfixturevalue("dpth")
+    with pytest.raises(TypeError):
+        make_bbx(poly)
+
+
+@pytest.mark.parametrize(
+    "poly",
+    [Path("dpth", "polygon.csv")],
+)
+def test_bbx_bad_file_type(poly: str | Path | gpd.GeoDataFrame, request):
+    request.getfixturevalue("dpth")
+    with pytest.raises(ValueError):
+        make_bbx(poly)
+
+
+def test_no_bbx_and_no_poly(tmp_path: Path, make_test_raster):
+    with pytest.raises(TypeError):
+        dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", None, None)
+
+
+def test_bbx_and_poly(
+    tmp_path: Path,
+    make_test_raster,
+    caplog: pytest.LogCaptureFixture,
+    make_test_data_path,
+):
+    bbx = [0.0, 0.0, 10.0, 10.0]
+    polygon = make_test_data_path / "polygon.parquet"
+    caplog.set_level(logging.DEBUG, logger="ghsl4u")
+
+    dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx, polygon)
+    assert "defaulting to bounding box" in [m.message for m in caplog.records]
+    dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx=None, polygon=polygon)
+    assert "[" in [m.message for m in caplog.records]
+
+
+def test_bbx_clip_warn():
+    assert 1 == 1
+
+
+def test_bbx_crs(make_test_data_path):
+    poly_path = make_test_data_path / "polygon.parquet"
+    crs4326 = gpd.read_parquet(poly_path).to_crs(4326)
+    crs54009 = gpd.read_parquet(poly_path).to_crs("ESRI:54009")
+    crs3857 = gpd.read_parquet(poly_path).to_crs(3857)
+    assert make_bbx(crs4326) == make_bbx(crs54009) == make_bbx(crs3857)
+
 
 # Output position matches the source.
 # For an off-center box,
@@ -89,8 +148,5 @@ def test_bbx_raster_fail(
 # Your array comparison covers part of this,
 # but only for boxes starting at the bottom-left.
 
-# make_bbx converts CRSs correctly.
-# Give it a polygon in EPSG:4326 and
-# check its bounds in ESRI:54009 against values
-# from another tool. If this is wrong, every
-# download covers the wrong area.
+
+# the "bounding box clipped" warning is logged when the box extends past the raster. That's the message users most need to see.

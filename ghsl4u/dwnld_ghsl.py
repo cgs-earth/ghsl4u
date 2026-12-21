@@ -293,7 +293,7 @@ def dwnld_ghsl(
             if win != win.intersection(Window(0, 0, src.width, src.height)):  # type: ignore
                 win = win.intersection(Window(0, 0, src.width, src.height))  # type: ignore
                 logger.warning(
-                    "Your bounding box has been modified to not go path the boundaries of the raster."
+                    "Your bounding box has been modified to not go past the boundaries of the raster."
                 )
             # read just data in pixel window from source
             data = src.read(1, window=win)
