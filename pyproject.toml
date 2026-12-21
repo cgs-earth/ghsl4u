@@ -4,28 +4,30 @@ version = "0.1.0"
 description = "Download GHSL data from Amazon S3 Bucket to a GeoTiff based on a bounding box created from a provided spatial boundary."
 readme = "README.md"
 license = "MIT"
-license-files = "LICENSE.md"
-requires-python = ">=3.13"
+license-files = ["LICENSE.md"]
+requires-python = ">=3.12"
 dependencies = [
-    "boto3>=1.45.5",
-    "botocore>=1.45.5",
-    "geopandas>=1.2.1",
-    "pandas>=3.1.2",
-    "rasterio>=1.5.2",
-    "tqdm>=4.70.2",
+    "boto3",
+    "botocore",
+    "geopandas",
+    "pandas",
+    "rasterio",
+    "tqdm",
 ]
+authors = [
+  {name = "Margo Atkinson", email = "matkinson@lincolninst.edu"}
+]
+maintainers = [
+  {name = "Margo Atkinson", email = "matkinson@lincolninst.edu"}
+]
+
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["modules"]
-
-# The package is named modules (imported as modules.<name> everywhere), which
-# pep8-naming's N999 flags in every package __init__.py and __main__.py now
-# that modules is installed as a package.
-[tool.ruff.lint.per-file-ignores]
-"modules/**/*.py" = ["N999"]
+packages = ["ghsl4u"]
 
 [dependency-groups]
 dev = [
@@ -38,7 +40,7 @@ dev = [
 ]
 
 [tool.coverage.run]
-source = ["modules"]
+source = ["ghsl4u"]
 
 [tool.coverage.report]
 show_missing = true
@@ -47,11 +49,4 @@ skip_empty = true
 [project.urls]
 Repository = "https://github.com/cgs-earth/ghsl4u"
 Issues = "https://github.com/cgs-earth/ghsl4u/issues"
-Example Notebooks = "https://github.com/cgs-earth/ghsl4u/notebooks"
-
-authors = [
-  {name = "Margo Atkinson", email = "matkinson@lincolninst.edu"}
-]
-maintainers = [
-  {name = "Margo Atkinson", email = "matkinson@lincolninst.edu"}
-]
+Notebooks = "https://github.com/cgs-earth/ghsl4u/tree/main/notebooks"

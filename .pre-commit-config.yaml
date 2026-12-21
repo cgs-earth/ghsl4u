@@ -50,3 +50,11 @@ repos:
     rev: 0.7.1
     hooks:
       - id: nbstripout
+  # Concurrently detect the minimum Python versions needed to run code
+  - repo: https://github.com/netromdk/vermin
+    rev: "v1.9.3" # ex: 'e88bda9' or 'v1.3.4'
+    hooks:
+      - id: vermin
+        # specify your target version here, OR in a Vermin config file as usual:
+        args: ["-t=3.12-", "--violations"]
+        # (if your target is specified in a Vermin config, you may omit the 'args' entry entirely)
