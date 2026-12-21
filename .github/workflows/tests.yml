@@ -20,9 +20,9 @@ jobs:
         run: uv sync --locked
 
       - name: Run unit tests
-        # Synthetic data only (tests/fixtures.py); no file under Data/ is read.
-        # tests/reference's own tests (the reference script's) are left out:
-        # test_floor_area_ratio is a known failure in that read-only code.
         run: >-
           uv run python -m pytest -v
           tests.test_dwnld_ghsl
+
+      - name: Run packaging check
+        run: uv build

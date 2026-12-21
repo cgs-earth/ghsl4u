@@ -12,12 +12,19 @@ Use `ghsl4u.dwnld_ghsl.dwnld_ghsl()` - see github repo notebooks folder.
 
 ``
 ghsl_bucket = "s3://jrc-ghsl/"
+
 product = "<product-name>"
+
 release = "<release>"
+
 resolution = "<resolution>"
+
 crs = "54009"
+
 epoch = 2035
+
 boundary_file = Path("path/to/your_boundary.shp")
+
 out_folder = Path("path/to/output_folder")
 ``
 
@@ -46,3 +53,30 @@ Example of required values for `csv_params`: (save in .csv)
 | emcb-2025     | emc-built-greenness | r2025a  | 10m        | 54009 | 2022       |
 
 Example of `out`: `"path/to/output_folder"`
+
+
+## GHSL Citations (Specifically For Example Above):
+Schiavina, Marcello; Melchiorri, Michele; Pesaresi, Martino; Jacobs-Crisioni, Chris; Dijkstra, Lewis (2025): GHS-WUP-DEGURBA R2025A – GHS-WUP DEGURBA settlement layers, application of the Degree of Urbanisation methodology (stage I) to GHS-WUP-POP R2025A, multitemporal (1975-2100).
+PID: http://data.europa.eu/89h/1c049178-ab00-4bbc-b638-3e3c19daaacb , doi: 10.2905/1c049178-ab00-4bbc-b638-3e3c19daaacb 
+
+Schiavina, Marcello; Freire, Sergio, Carioli, Alessandra; MacManus, Kytt; Jacobs-Crisioni, Chris; Claassens, Jip; Hilferink, Maarten; Dijkstra, Lewis; (2025): GHS-WUP-POP R2025A – GHS-WUP population spatial raster dataset, derived from GHS-POP (R2023) and projected using the CRISP model, multitemporal (1975-2100). European Commission, Joint Research Centre (JRC).
+PID: http://data.europa.eu/89h/adba95af-db56-4569-acd3-9513201eba30 , doi: 10.2905/adba95af-db56-4569-acd3-9513201eba30 
+
+Pesaresi, Martino; Politis, Panagiotis; , Jacobs-Crisioni, Chris; Claassens, Jip; Hilferink, Maarten; Van der Wielen, Thijmen; Koomen, Eric; Dijkstra, Lewis (2025): GHS-WUP-BUILT-S R2025A – GHS-WUP built-up surface spatial raster dataset, derived from GHS-BUILT-S (R2023) and projected using the CRISP model, multitemporal (1975-2100). European Commission, Joint Research Centre (JRC) [Dataset] doi:10.2905/b8e9d5a5-8d2a-427d-be3d-0b4dd533bf4f
+PID: http://data.europa.eu/89h/b8e9d5a5-8d2a-427d-be3d-0b4dd533bf4f , doi: 10.2905/b8e9d5a5-8d2a-427d-be3d-0b4dd533bf4f 
+
+EMC-BUILT R2023A - Exposure Mapping Component built-up surface grid, derived from Sentinel-2 year 2022, European Commission, Joint Research Centre (JRC)
+PID: http://data.europa.eu/89h/4cd8ccee-bfd1-48c5-9047-61c0343c41e9, doi:10.2905/4cd8ccee-bfd1-48c5-9047-61c0343c41e9
+
+Pesaresi M., Politis P. (2023):
+GHS-BUILT-S R2023A - GHS built-up surface grid, derived from Sentinel2 composite and Landsat, multitemporal (1975-2030)European Commission, Joint Research Centre (JRC)
+PID: http://data.europa.eu/89h/9f06f36f-4b11-47ec-abb0-4f8b7b1d72ea, doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA
+
+Pesaresi M., P. Panagiotis (2023):
+GHS-BUILT-C R2023A - GHS Settlement Characteristics, derived from Sentinel2 composite (2018) and other GHS R2023A data.European Commission, Joint Research Centre (JRC)
+PID: http://data.europa.eu/89h/3c60ddf6-0586-4190-854b-f6aa0edc2a30, doi:10.2905/3C60DDF6-0586-4190-854B-F6AA0EDC2A30
+
+Uhl, J. H.; Politis, P.; Pesaresi, M. (2026):
+GHS-AGE R2025A – Global gridded estimates of the dominant age of the built stock (1975-2020). European Commission, Joint Research Centre (JRC)
+PID: http://data.europa.eu/89h/d503bb56-9884-4e4d-bb8f-d86711d9f749, doi:10.2905/JRC.YCNTMNG
+
