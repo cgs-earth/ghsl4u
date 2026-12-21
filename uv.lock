@@ -688,7 +688,7 @@ requires-dist = [
     { name = "boto3" },
     { name = "botocore" },
     { name = "geopandas", specifier = ">=1.0.0" },
-    { name = "pandas", specifier = ">=2.2.0" },
+    { name = "pandas", specifier = ">=2.2.2" },
     { name = "rasterio", specifier = ">=1.5.0" },
     { name = "tqdm", specifier = ">=1.0" },
 ]
