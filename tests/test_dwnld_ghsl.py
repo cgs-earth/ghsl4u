@@ -350,13 +350,33 @@ def test_monkeypath(dpth, tmp_path, monkeypatch: pytest.MonkeyPatch):
         ["ghs-wup-built-s", "r2025a", 54009, "100m", 2025],
     ]
     assert calls_to_check_dwnld[0] == [
-        r"s3://jrc-ghsl/E:KEY\ghs-wup-pop\r2025a\54009\100m\2025",
+        "s3://jrc-ghsl/"
+        + str(
+            Path(
+                "E:KEY",
+                "ghs-wup-pop",
+                "r2025a",
+                "54009",
+                "100m",
+                "2025",
+            )
+        ),
         tmp_path / "pop-2025.tif",
         fake_bbx,
         None,
     ]
     assert calls_to_check_dwnld[1] == [
-        r"s3://jrc-ghsl/E:KEY\ghs-wup-built-s\r2025a\54009\100m\2025",
+        "s3://jrc-ghsl/"
+        + str(
+            Path(
+                "E:KEY",
+                "ghs-wup-built-s",
+                "r2025a",
+                "54009",
+                "100m",
+                "2025",
+            )
+        ),
         tmp_path / "bus-2025.tif",
         fake_bbx,
         None,
