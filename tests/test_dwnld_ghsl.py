@@ -45,6 +45,37 @@ def make_test_raster(
     return (tmp_path / path_loc, arr)
 
 
+@pytest.fixture
+def make_test_raster_4326(
+    tmp_path: Path,
+) -> tuple[Path, np.ndarray, tuple, float]:
+    # px_size is in degrees (3 arcsec in degrees)
+    px_size = 3 / 3600
+    arr = np.reshape(np.arange(100, dtype="uint8"), (10, 10))
+    crs = 4326
+    top_left_corner = (-74, 41)
+
+    trnsfm = rasterio.transform.from_origin(top_left_corner[0], top_left_corner[1], px_size, px_size)  # type: ignore
+
+    path_loc = "synth_source.tif"
+
+    with rasterio.open(
+        tmp_path / path_loc,
+        "w",
+        height=arr.shape[0],
+        width=arr.shape[1],
+        count=1,
+        dtype=arr.dtype,
+        driver="GTiff",
+        crs=crs,
+        transform=trnsfm,
+        nodata=255,
+        compress="lzw",
+    ) as dst:
+        dst.write(arr, 1)
+    return (tmp_path / path_loc, arr, top_left_corner, px_size)
+
+
 @pytest.mark.parametrize(
     "bbx, expected_bounds, expected_slice",
     [
@@ -248,7 +279,33 @@ def test_miss_col(dpth, tmp_path):
         )
 
 
-# The arc-second exact-edge test (an EPSG:4326 raster with 3″ pixels,
-# and a box on exact pixel edges, expecting the exact pixel count).
-# It's the only test that would catch round(ndigits=6) being removed again.
-# None of your current grids show the problem.
+@pytest.mark.parametrize(
+    "scol, ecol, srow, erow",
+    [
+        (3, 6, 2, 7),
+        (4, 5, 4, 5),
+        (2, 9, 3, 4),
+    ],
+)
+def test_arc_second_raster_exact_edge(
+    tmp_path: Path, make_test_raster_4326, scol, ecol, srow, erow
+):
+
+    top_left = make_test_raster_4326[2]  # (-74, 41)
+    x0 = top_left[0]
+    y0 = top_left[1]
+    px = make_test_raster_4326[3]  # (3/3600 == 3 arcsec in degrees)
+
+    # Rows & Cols count from the top left corner
+    minx = x0 + scol * px
+    maxx = x0 + ecol * px
+    maxy = y0 - srow * px
+    miny = y0 - erow * px
+
+    bbx_by_hand = [minx, miny, maxx, maxy]
+
+    dwnld_ghsl(make_test_raster_4326[0], tmp_path / "arc_sec.tif", bbx_by_hand)
+    with rasterio.open(tmp_path / "arc_sec.tif") as ars:
+        assert ars.width == ecol - scol
+        assert ars.height == erow - srow
+        assert_array_equal(make_test_raster_4326[1][srow:erow, scol:ecol], ars.read(1))

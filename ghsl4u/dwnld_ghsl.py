@@ -270,9 +270,10 @@ def dwnld_ghsl(
     WindowError:
         a point or horizontal/vertical line gives zero area for the bounding box.
     """
+    m = check_ghsl_s3_path(str(ghsl_pth))
     if bbx is None:
         if polygon is not None:
-            bbx = make_bbx(polygon)
+            bbx = make_bbx(polygon, crs=m["CRS"])
             logger.debug(bbx)
         else:
             raise TypeError("You must include bbx or polygon - both were set to None.")
@@ -281,7 +282,6 @@ def dwnld_ghsl(
             logger.warning(
                 "Two options given for bounding geometry - defaulting to bounding box. Polygon will not be used."
             )
-    m = check_ghsl_s3_path(str(ghsl_pth))
 
     # unsigned_env makes GDAL skip request signing for the public bucket
     with rasterio.Env(AWSSession(aws_unsigned=True)):
