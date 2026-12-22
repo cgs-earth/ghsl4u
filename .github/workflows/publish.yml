@@ -5,7 +5,7 @@ name: Publish
 # uploads to TestPyPI only, for a trial run.
 #
 # Uses PyPI trusted publishing - no API tokens. Each index needs a
-# (pending) publisher for owner cgs-earth, repo bascet, workflow publish.yml,
+# (pending) publisher for owner cgs-earth, repo ghsl4u, workflow publish.yml,
 # and environment "pypi" (PyPI) or "testpypi" (TestPyPI).
 
 on:
