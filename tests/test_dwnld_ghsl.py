@@ -12,6 +12,7 @@ import pytest
 import numpy as np
 from numpy.testing import assert_array_equal
 import logging
+import re
 
 
 @pytest.fixture(name="dpth")
@@ -278,7 +279,7 @@ def test_sub_pixel_bounds(make_test_raster, tmp_path):
 def test_miss_col(dpth, tmp_path):
     with pytest.raises(
         ValueError,
-        match="['crs', 'epoch']",
+        match=re.escape("['crs', 'epoch']"),
     ):
         dwnld_ghsl_via_csv(
             boundary_file=dpth / "polygon.parquet",
