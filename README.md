@@ -48,7 +48,7 @@ dwnld_ghsl(ghsl_p, out_folder / "<file_name>.tif", bx)
 
 ### Download one GHSL Layer to a Bounding Box:
 
-Use `ghsl4u.dwnld_ghsl.dwnld_ghsl()` - see github repo notebooks folder.
+Use `ghsl4u.dwnld_ghsl()` - see github repo notebooks folder.
 
 ```
 ghsl_bucket = "s3://jrc-ghsl/"
