@@ -1,6 +1,6 @@
-id	product	release	resolution	crs
-pop-2025	ghs-wup-pop	r2025a	100m	54009
-bus-2025	ghs-wup-built-s	r2025a	100m	54009
-msz-2018-2022	ghs-built-c-msz	r2023a	10m	54009
-age-2020	ghs-age	r2025a	100m	54009
-emcb-2025	emc-built-greenness	r2025a	10m	54009
+id,product,release,resolution
+pop-2025,ghs-wup-pop,r2025a,100m
+bus-2025,ghs-wup-built-s,r2025a,100m
+msz-2018-2022,ghs-built-c-msz,r2023a,10m
+age-2020,ghs-age,r2025a,100m
+emcb-2025,emc-built-greenness,r2025a,10m

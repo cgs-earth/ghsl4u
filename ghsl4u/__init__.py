@@ -7,7 +7,7 @@ Repo: https://github.com/cgs-earth/ghsl4u
 
 from importlib.metadata import PackageNotFoundError, version
 
-from ghsl4u.dwnld_ghsl import (
+from ghsl4u.download import (
     dwnld_ghsl,
     dwnld_ghsl_via_csv,
     avail_ghsl_datasets,

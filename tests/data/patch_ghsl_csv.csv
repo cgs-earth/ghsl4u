@@ -1,0 +1,3 @@
+id,product,release,resolution,crs,epoch,agg_op
+pop-2025,ghs-wup-pop,r2025a,100m,54009,2025,sum
+bus-2025,ghs-wup-built-s,r2025a,100m,54009,2025,mean

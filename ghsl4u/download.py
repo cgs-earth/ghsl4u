@@ -28,7 +28,7 @@ from tqdm.auto import tqdm
 from math import ceil, floor
 import logging
 
-logger = logging.getLogger(__name__)  # __name__ == ghsl4u.dwnld_ghsl
+logger = logging.getLogger(__name__)  # __name__ == ghsl4u.download
 
 # GHSL S3 Reference
 # s3://jrc-ghsl/
@@ -254,20 +254,20 @@ def dwnld_ghsl(
     op : str | Path
         Where to write out to
     bbx : list[int | float] | None
-        List of coordinates noting the bounding box
+        List of coordinates noting the bounding box. MUST BE IN THE SAME CRS AS the data in ghsl_pth.
     polygon : str | Path | gpd.GeoDataFrame | None
         File path to a single polygon boundary file (or that file already read into geopandas).
 
 
     Returns
     -------
-    NA
+    None
 
     Raises
     ------
-    TypeError:
+    TypeError
         Neither bbx or polygon parameters were provided.
-    WindowError:
+    WindowError
         a point or horizontal/vertical line gives zero area for the bounding box.
     """
     m = check_ghsl_s3_path(str(ghsl_pth))

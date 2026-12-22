@@ -19,7 +19,7 @@ or for uv:
 ## Example Usage:
 
 ```
-from ghsl4u.dwnld_ghsl import (
+from ghsl4u.download import (
     ghsl_get_file_names,
     make_bbx,
     dwnld_ghsl,
@@ -70,7 +70,7 @@ out_folder = Path("path/to/output_folder")
 
 ### Downloading Multiple GHSL Layers to the Same Boundary (Bounding Box):
 
-Use `ghsl4u.dwnld_ghsl.dwnld_ghsl_via_csv(boundary_file, csv_params, out)` - see github repo notebooks folder.
+Use `ghsl4u.dwnld_ghsl_via_csv(boundary_file, csv_params, out)` - see github repo notebooks folder.
 
 Example of `boundary_file`: `"path/to/your/boundary_file.shp"`
 
@@ -124,7 +124,7 @@ PID: http://data.europa.eu/89h/d503bb56-9884-4e4d-bb8f-d86711d9f749, doi:10.2905
 
 ## AI Use Disclaimer:
 
-Claude Code Opus 5.5 was used to consult but not to actually write code for this project.
+Claude Code Opus 5.5 was used to consult, write commit messages, and wrote several lines of code in the testing module that are dummy data inputs.
 
 ## Contributing:
 
@@ -134,4 +134,9 @@ To contribute:
 
 1. Submit an Issue - lets talk about it!
 
-If you don't get an answer in a few days, go ahead to step 2: 2. Clone the repo 3. run `uv sync` 4. run `uv run pre-commit install` 5. Create a branch, write code, and submit a PR to the maintainer.
+If you don't get an answer in a few days, go ahead to step 2:
+
+2. Clone the repo
+3. run `uv sync`
+4. run `uv run pre-commit install`
+5. Create a branch, write code, and submit a PR to the maintainer.

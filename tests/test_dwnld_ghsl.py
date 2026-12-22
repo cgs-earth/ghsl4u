@@ -1,4 +1,9 @@
-from ghsl4u.dwnld_ghsl import dwnld_ghsl, make_bbx, dwnld_ghsl_via_csv
+from ghsl4u.download import (
+    dwnld_ghsl,
+    make_bbx,
+    dwnld_ghsl_via_csv,
+    ghsl_get_file_names,
+)
 import rasterio
 from shapely.geometry import box, Point
 import geopandas as gpd
@@ -271,7 +276,10 @@ def test_sub_pixel_bounds(make_test_raster, tmp_path):
 
 
 def test_miss_col(dpth, tmp_path):
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        ValueError,
+        match="['crs', 'epoch']",
+    ):
         dwnld_ghsl_via_csv(
             boundary_file=dpth / "polygon.parquet",
             csv_params=dpth / "missing_column.csv",
@@ -309,3 +317,46 @@ def test_arc_second_raster_exact_edge(
         assert ars.width == ecol - scol
         assert ars.height == erow - srow
         assert_array_equal(make_test_raster_4326[1][srow:erow, scol:ecol], ars.read(1))
+
+
+def test_monkeypath(dpth, tmp_path, monkeypatch: pytest.MonkeyPatch):
+    calls_to_check_dwnld = []
+    calls_to_check_names = []
+
+    def fake_dwnld_ghsl(ghsl_pth, op, bbx, polygon):
+        calls_to_check_dwnld.append([ghsl_pth, op, bbx, polygon])
+
+    def fake_ghsl_get_file_names(
+        product: str,
+        release: str,
+        crs: str | int,
+        resolution: str,
+        epoch: int,
+    ):
+        calls_to_check_names.append([product, release, crs, resolution, epoch])
+        return [str(Path("E:KEY", product, release, str(crs), resolution, str(epoch)))]
+
+    monkeypatch.setattr("ghsl4u.download.ghsl_get_file_names", fake_ghsl_get_file_names)
+    monkeypatch.setattr("ghsl4u.download.dwnld_ghsl", fake_dwnld_ghsl)
+
+    dwnld_ghsl_via_csv(
+        dpth / "polygon.parquet", dpth / "patch_ghsl_csv.csv", out_folder=tmp_path
+    )
+
+    fake_bbx = make_bbx(dpth / "polygon.parquet")
+    assert calls_to_check_names == [
+        ["ghs-wup-pop", "r2025a", 54009, "100m", 2025],
+        ["ghs-wup-built-s", "r2025a", 54009, "100m", 2025],
+    ]
+    assert calls_to_check_dwnld[0] == [
+        r"s3://jrc-ghsl/E:KEY\ghs-wup-pop\r2025a\54009\100m\2025",
+        tmp_path / "pop-2025.tif",
+        fake_bbx,
+        None,
+    ]
+    assert calls_to_check_dwnld[1] == [
+        r"s3://jrc-ghsl/E:KEY\ghs-wup-built-s\r2025a\54009\100m\2025",
+        tmp_path / "bus-2025.tif",
+        fake_bbx,
+        None,
+    ]
