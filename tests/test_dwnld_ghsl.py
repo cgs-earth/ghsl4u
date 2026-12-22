@@ -15,11 +15,14 @@ def make_test_data_path() -> Path:
 
 
 @pytest.fixture
-def make_test_raster(tmp_path: Path, px_size=1) -> tuple[Path, np.ndarray]:
+def make_test_raster(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> tuple[Path, np.ndarray]:
     # px_size is in meters
+    px_size = getattr(request, "param", 1)
     arr = np.reshape(np.arange(100, dtype="uint8"), (10, 10))
     crs = "ESRI:54009"
-    top_left_corner = (0, 10)
+    top_left_corner = (0, arr.shape[0] * px_size)
 
     trnsfm = rasterio.transform.from_origin(top_left_corner[0], top_left_corner[1], px_size, px_size)  # type: ignore
 
@@ -109,6 +112,7 @@ def test_bbx_bad_file_type(dpth):
 
 
 def test_no_bbx_and_no_poly(tmp_path: Path, make_test_raster):
+
     with pytest.raises(TypeError):
         dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", None, None)
 
@@ -135,6 +139,7 @@ def test_bbx_just_poly(
     make_test_raster,
     caplog: pytest.LogCaptureFixture,
 ):
+
     polygon = gpd.GeoDataFrame(
         geometry=gpd.GeoSeries([box(0, 0, 10, 10)], crs="ESRI:54009")
     )
@@ -152,6 +157,7 @@ def test_bbx_clip_warn(
     make_test_raster,
     caplog: pytest.LogCaptureFixture,
 ):
+
     polygon = gpd.GeoDataFrame(
         geometry=gpd.GeoSeries([box(-10, -10, 20, 20)], crs="ESRI:54009")
     )
@@ -160,6 +166,8 @@ def test_bbx_clip_warn(
     for m in caplog.records:
         assert m.levelname == "WARNING"
         assert "boundaries of the raster" in m.message
+    with rasterio.open(tmp_path / "bbx.tif") as b:
+        assert b.bounds == (0, 0, 10, 10)
 
 
 def test_bbx_crs(dpth):
@@ -201,27 +209,25 @@ def test_multi_poly_bbx(dpth):
 
 
 @pytest.mark.parametrize(
-    "bbx, expected_bounds",
-    [([0.4, 0.4, 2.6, 2.6], (0, 0, 3, 3)), ([4, 4, 26, 26], (0, 0, 30, 30))],
+    "bbx, expected_bounds, make_test_raster",
+    [([0.4, 0.4, 2.6, 2.6], (0, 0, 3, 3), 1), ([4, 4, 26, 26], (0, 0, 30, 30), 10)],
+    indirect=["make_test_raster"],
 )
 def test_output_greater_input(make_test_raster, tmp_path, bbx, expected_bounds):
 
-    dwnld_ghsl(make_test_raster(10)[0], tmp_path / "bbx.tif", bbx)
+    dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx)
     with rasterio.open(tmp_path / "bbx.tif") as br:
         coords = br.bounds
 
-        assert box(
-            coords[0],
-            coords[1],
-            coords[2],
-            coords[3],
-        ).contains(box(bbx[0], bbx[1], bbx[2], bbx[3]))
+        assert box(*coords).contains(box(*bbx))  # type: ignore
         assert coords == expected_bounds
 
 
-def test_sub_pixel_bounds(make_test_raster, tmp_path, dpth):
-    point = gpd.GeoDataFrame(geometry=Point(5, 5), crs="ESRI:54009")
-    narrow = gpd.GeoDataFrame(geometry=box(3.2, 1, 3.4, 8), crs="ESRI:54009")
+def test_sub_pixel_bounds(make_test_raster, tmp_path):
+    point = gpd.GeoDataFrame(geometry=gpd.GeoSeries([Point(5, 5)], crs="ESRI:54009"))
+    narrow = gpd.GeoDataFrame(
+        geometry=gpd.GeoSeries([box(3.2, 1, 3.4, 8)], crs="ESRI:54009")
+    )
 
     with pytest.raises(rasterio.errors.WindowError):  # type: ignore
         dwnld_ghsl(make_test_raster[0], op=tmp_path / "tif.tif", polygon=point)
@@ -229,7 +235,8 @@ def test_sub_pixel_bounds(make_test_raster, tmp_path, dpth):
     dwnld_ghsl(make_test_raster[0], op=tmp_path / "tif.tif", polygon=narrow)
     assert Path(tmp_path / "tif.tif").exists()
     with rasterio.open(tmp_path / "tif.tif") as t:
-        assert t.width == 1 == t.height
+        assert t.width == 1
+        assert t.height == 7
 
 
 def test_miss_col(dpth, tmp_path):
@@ -239,3 +246,9 @@ def test_miss_col(dpth, tmp_path):
             csv_params=dpth / "missing_column.csv",
             out_folder=tmp_path,
         )
+
+
+# The arc-second exact-edge test (an EPSG:4326 raster with 3″ pixels,
+# and a box on exact pixel edges, expecting the exact pixel count).
+# It's the only test that would catch round(ndigits=6) being removed again.
+# None of your current grids show the problem.

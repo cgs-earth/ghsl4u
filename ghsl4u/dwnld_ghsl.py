@@ -245,6 +245,7 @@ def dwnld_ghsl(
 ) -> None:
     """
     Take a full s3 bucket file path and download section intersection bounding box.
+    Output always contains the bbx or polygon - it will be exactly the same or larger.
 
     Parameters
     ----------
@@ -264,7 +265,10 @@ def dwnld_ghsl(
 
     Raises
     ------
-    TypeError: Neither bbx or polygon parameters were provided.
+    TypeError:
+        Neither bbx or polygon parameters were provided.
+    WindowError:
+        a point or horizontal/vertical line gives zero area for the bounding box.
     """
     if bbx is None:
         if polygon is not None:
@@ -364,8 +368,8 @@ def dwnld_ghsl_via_csv(
     ]:
         if c not in cp.columns:
             c_list.append(c)
-        if len(c_list) > 0:
-            raise ValueError(f"Missing column(s): {c_list}.")
+    if len(c_list) > 0:
+        raise ValueError(f"Missing column(s): {c_list}.")
 
     for ds in tqdm(cp["id"]):
         t = cp.query(f"id=='{ds}'")
