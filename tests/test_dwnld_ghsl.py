@@ -1,5 +1,6 @@
-from ghsl4u.dwnld_ghsl import dwnld_ghsl, make_bbx
+from ghsl4u.dwnld_ghsl import dwnld_ghsl, make_bbx, dwnld_ghsl_via_csv
 import rasterio
+from shapely.geometry import box, Point
 import geopandas as gpd
 from pathlib import Path
 import pytest
@@ -14,10 +15,10 @@ def make_test_data_path() -> Path:
 
 
 @pytest.fixture
-def make_test_raster(tmp_path: Path) -> tuple[Path, np.ndarray]:
+def make_test_raster(tmp_path: Path, px_size=1) -> tuple[Path, np.ndarray]:
+    # px_size is in meters
     arr = np.reshape(np.arange(100, dtype="uint8"), (10, 10))
     crs = "ESRI:54009"
-    px_size = 1  # meters
     top_left_corner = (0, 10)
 
     trnsfm = rasterio.transform.from_origin(top_left_corner[0], top_left_corner[1], px_size, px_size)  # type: ignore
@@ -59,6 +60,11 @@ def make_test_raster(tmp_path: Path) -> tuple[Path, np.ndarray]:
             (0, 0, 10, 10),
             np.s_[:, :],
         ),
+        (
+            [3, 4, 6, 8],
+            (3, 4, 6, 8),
+            np.s_[2:6, 3:6],
+        ),
     ],
 )
 def test_bbx_raster_pass(
@@ -88,21 +94,16 @@ def test_bbx_raster_fail(
     [
         None,
         [-47.5, 180.48],
-        gpd.read_parquet(Path("dpth", "polygon.parquet")).geometry,
+        gpd.GeoSeries([box(0, 0, 10, 10)], crs="ESRI:54009"),
     ],
 )
-def test_bbx_not_poly(poly: str | Path | gpd.GeoDataFrame, request):
-    request.getfixturevalue("dpth")
+def test_bbx_not_poly(poly: str | Path | gpd.GeoDataFrame):
     with pytest.raises(TypeError):
         make_bbx(poly)
 
 
-@pytest.mark.parametrize(
-    "poly",
-    [Path("dpth", "polygon.csv")],
-)
-def test_bbx_bad_file_type(poly: str | Path | gpd.GeoDataFrame, request):
-    request.getfixturevalue("dpth")
+def test_bbx_bad_file_type(dpth):
+    poly = dpth / "polygon.csv"
     with pytest.raises(ValueError):
         make_bbx(poly)
 
@@ -116,37 +117,125 @@ def test_bbx_and_poly(
     tmp_path: Path,
     make_test_raster,
     caplog: pytest.LogCaptureFixture,
-    make_test_data_path,
 ):
     bbx = [0.0, 0.0, 10.0, 10.0]
-    polygon = make_test_data_path / "polygon.parquet"
-    caplog.set_level(logging.DEBUG, logger="ghsl4u")
+    polygon = gpd.GeoDataFrame(
+        geometry=gpd.GeoSeries([box(0, 0, 10, 10)], crs="ESRI:54009")
+    )
 
     dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx, polygon)
-    assert "defaulting to bounding box" in [m.message for m in caplog.records]
+    assert len(caplog.records) >= 1
+    for m in caplog.records:
+        assert m.levelname == "WARNING"
+        assert "defaulting to bounding box" in m.message
+
+
+def test_bbx_just_poly(
+    tmp_path: Path,
+    make_test_raster,
+    caplog: pytest.LogCaptureFixture,
+):
+    polygon = gpd.GeoDataFrame(
+        geometry=gpd.GeoSeries([box(0, 0, 10, 10)], crs="ESRI:54009")
+    )
+    caplog.set_level(logging.DEBUG, logger="ghsl4u")
     dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx=None, polygon=polygon)
-    assert "[" in [m.message for m in caplog.records]
+
+    assert len(caplog.records) >= 1
+    for m in caplog.records:
+        assert m.levelname == "DEBUG"
+        assert "[" in m.message
 
 
-def test_bbx_clip_warn():
-    assert 1 == 1
+def test_bbx_clip_warn(
+    tmp_path: Path,
+    make_test_raster,
+    caplog: pytest.LogCaptureFixture,
+):
+    polygon = gpd.GeoDataFrame(
+        geometry=gpd.GeoSeries([box(-10, -10, 20, 20)], crs="ESRI:54009")
+    )
+    dwnld_ghsl(make_test_raster[0], tmp_path / "bbx.tif", bbx=None, polygon=polygon)
+    assert len(caplog.records) >= 1
+    for m in caplog.records:
+        assert m.levelname == "WARNING"
+        assert "boundaries of the raster" in m.message
 
 
-def test_bbx_crs(make_test_data_path):
-    poly_path = make_test_data_path / "polygon.parquet"
+def test_bbx_crs(dpth):
+    poly_path = dpth / "polygon.parquet"
     crs4326 = gpd.read_parquet(poly_path).to_crs(4326)
     crs54009 = gpd.read_parquet(poly_path).to_crs("ESRI:54009")
     crs3857 = gpd.read_parquet(poly_path).to_crs(3857)
-    assert make_bbx(crs4326) == make_bbx(crs54009) == make_bbx(crs3857)
+
+    np.testing.assert_allclose(make_bbx(crs54009), make_bbx(crs4326), atol=0.001)
+    np.testing.assert_allclose(make_bbx(crs54009), make_bbx(crs3857), atol=0.001)
 
 
-# Output position matches the source.
-# For an off-center box,
-# assert the output's transform puts each
-# pixel exactly over the same pixel in the source.
-# An offset error moves all your data with no error message.
-# Your array comparison covers part of this,
-# but only for boxes starting at the bottom-left.
+def test_file_types_bbx(dpth, tmp_path):
+    poly_path = dpth / "polygon.parquet"
+    crs54009 = gpd.read_parquet(poly_path).to_crs("ESRI:54009")
+    gpkg = tmp_path / "polygon.gpkg"
+    shp = tmp_path / "polygon.shp"
+    gj = tmp_path / "polygon.geojson"
+    crs54009.to_file(gpkg)
+    crs54009.to_file(shp)
+    crs54009.to_file(gj)
+
+    assert make_bbx(poly_path) == make_bbx(str(gpkg)) == make_bbx(shp) == make_bbx(gj)
 
 
-# the "bounding box clipped" warning is logged when the box extends past the raster. That's the message users most need to see.
+def test_multi_poly_bbx(dpth):
+    multi_poly = dpth / "multipolygon.parquet"
+    many_poly = dpth / "multiple_polygons.parquet"
+
+    multi_poly_bbx = (
+        gpd.read_parquet(multi_poly).to_crs("ESRI:54009").dissolve().total_bounds
+    )
+    many_poly_bbx = (
+        gpd.read_parquet(many_poly).to_crs("ESRI:54009").dissolve().total_bounds
+    )
+
+    assert_array_equal(make_bbx(multi_poly), multi_poly_bbx)
+    assert_array_equal(make_bbx(many_poly), many_poly_bbx)
+
+
+@pytest.mark.parametrize(
+    "bbx, expected_bounds",
+    [([0.4, 0.4, 2.6, 2.6], (0, 0, 3, 3)), ([4, 4, 26, 26], (0, 0, 30, 30))],
+)
+def test_output_greater_input(make_test_raster, tmp_path, bbx, expected_bounds):
+
+    dwnld_ghsl(make_test_raster(10)[0], tmp_path / "bbx.tif", bbx)
+    with rasterio.open(tmp_path / "bbx.tif") as br:
+        coords = br.bounds
+
+        assert box(
+            coords[0],
+            coords[1],
+            coords[2],
+            coords[3],
+        ).contains(box(bbx[0], bbx[1], bbx[2], bbx[3]))
+        assert coords == expected_bounds
+
+
+def test_sub_pixel_bounds(make_test_raster, tmp_path, dpth):
+    point = gpd.GeoDataFrame(geometry=Point(5, 5), crs="ESRI:54009")
+    narrow = gpd.GeoDataFrame(geometry=box(3.2, 1, 3.4, 8), crs="ESRI:54009")
+
+    with pytest.raises(rasterio.errors.WindowError):  # type: ignore
+        dwnld_ghsl(make_test_raster[0], op=tmp_path / "tif.tif", polygon=point)
+
+    dwnld_ghsl(make_test_raster[0], op=tmp_path / "tif.tif", polygon=narrow)
+    assert Path(tmp_path / "tif.tif").exists()
+    with rasterio.open(tmp_path / "tif.tif") as t:
+        assert t.width == 1 == t.height
+
+
+def test_miss_col(dpth, tmp_path):
+    with pytest.raises(ValueError):
+        dwnld_ghsl_via_csv(
+            boundary_file=dpth / "polygon.parquet",
+            csv_params=dpth / "missing_column.csv",
+            out_folder=tmp_path,
+        )

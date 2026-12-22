@@ -25,7 +25,7 @@ from botocore import UNSIGNED
 from botocore.config import Config
 from pathlib import Path
 from tqdm.auto import tqdm
-from math import ceil
+from math import ceil, floor
 import logging
 
 logger = logging.getLogger(__name__)  # __name__ == ghsl4u.dwnld_ghsl
@@ -269,10 +269,7 @@ def dwnld_ghsl(
     if bbx is None:
         if polygon is not None:
             bbx = make_bbx(polygon)
-            if bbx is None:
-                raise TypeError("Issue with provided Polygon.")
-            else:
-                logger.debug(bbx)
+            logger.debug(bbx)
         else:
             raise TypeError("You must include bbx or polygon - both were set to None.")
     else:
@@ -280,15 +277,21 @@ def dwnld_ghsl(
             logger.warning(
                 "Two options given for bounding geometry - defaulting to bounding box. Polygon will not be used."
             )
-
-    bbx = [ceil(x) for x in bbx]
     m = check_ghsl_s3_path(str(ghsl_pth))
 
     # unsigned_env makes GDAL skip request signing for the public bucket
     with rasterio.Env(AWSSession(aws_unsigned=True)):
         with rasterio.open(ghsl_pth) as src:
             # turn map boundaries (projected) into pixel bounds (starts at 0,0)
-            win = from_bounds(*bbx, transform=src.transform).round()
+            win = from_bounds(*bbx, transform=src.transform).round(ndigits=6)
+            col_end = ceil(win.col_off + win.width)
+            row_end = ceil(win.row_off + win.height)
+            new_col_off = floor(win.col_off)
+            new_row_off = floor(win.row_off)
+            width = col_end - new_col_off
+            height = row_end - new_row_off
+            win = Window(new_col_off, new_row_off, width, height)  # type: ignore
+
             # make sure boundaries of window are within raster
             if win != win.intersection(Window(0, 0, src.width, src.height)):  # type: ignore
                 win = win.intersection(Window(0, 0, src.width, src.height))  # type: ignore
